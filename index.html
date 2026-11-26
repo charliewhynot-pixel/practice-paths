@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Practice Paths</title>
+<meta name="description" content="Free structured meditation courses built on talks from the Dharma Seed archive. No account, no tracking.">
+<meta name="theme-color" content="#2f3b33">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Practice Paths">
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf8; --ink:#25291f; --muted:#6c6f63; --line:#e3ddcf;
+  --accent:#4f6b55; --accent-ink:#fff; --soft:#e9eee5; --warn:#8a6a2f;
+  --radius:14px; --player-h:0px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171a16; --card:#20241e; --ink:#ebe8df; --muted:#a3a597; --line:#33382f;
+    --accent:#8fb196; --accent-ink:#13160f; --soft:#262c24; --warn:#d2b06b;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.55 Georgia,"Iowan Old Style","Palatino Linotype",serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:680px;margin:0 auto;padding:18px 18px calc(110px + var(--player-h)) }
+header.top{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
+header.top h1{font-size:1.25rem;margin:0;font-weight:600;letter-spacing:.01em}
+.back{background:none;border:0;padding:6px 8px 6px 0;color:var(--accent);cursor:pointer;font-size:1rem}
+.sans{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin:0 0 14px}
+.course{cursor:pointer;display:block;width:100%;text-align:left}
+.course h2{margin:0 0 4px;font-size:1.2rem}
+.course p{margin:6px 0 0}
+.tag{display:inline-block;font-size:.72rem;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--muted);vertical-align:middle;margin-left:6px}
+.bar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .3s}
+.disabled{opacity:.6;cursor:default}
+.intro p{margin:0 0 10px}
+.week{padding:0;overflow:hidden}
+.week summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.week summary::-webkit-details-marker{display:none}
+.wk-num{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:.9rem}
+.wk-num.done{background:var(--accent);color:var(--accent-ink)}
+.wk-title{flex:1}
+.wk-title b{display:block;font-weight:600}
+.week .body{padding:0 18px 16px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.play{flex:0 0 44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);cursor:pointer;display:grid;place-items:center}
+.play svg{width:18px;height:18px}
+.item .meta{flex:1;min-width:0}
+.item .meta b{display:block;font-weight:600;font-size:.98rem}
+.check{width:26px;height:26px;border-radius:7px;border:2px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;flex:0 0 26px}
+.check.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:.95rem}
+.note .lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.draft{color:var(--warn)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+footer{margin-top:28px;font-size:.82rem;color:var(--muted)}
+footer p{margin:0 0 8px}
+/* player */
+#player{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:none;z-index:10;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+#player.show{display:block}
+#player .in{max-width:680px;margin:0 auto}
+#p-title{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-sub{font-size:.8rem}
+.pctl{display:flex;align-items:center;gap:8px;margin-top:6px}
+.pctl button{border:0;background:none;cursor:pointer;padding:6px;color:var(--ink)}
+#p-toggle{width:46px;height:46px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+#p-toggle svg{width:20px;height:20px}
+#p-seek{width:100%;margin:4px 0 0;accent-color:var(--accent)}
+.time{font-size:.8rem;flex:1;text-align:right}
+#p-rate{font-size:.8rem;border:1px solid var(--line);border-radius:8px;padding:3px 7px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + var(--player-h));background:var(--ink);color:var(--bg);
+  padding:8px 14px;border-radius:10px;font-size:.85rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
+.toast.show{opacity:.92}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<div id="player" class="sans" aria-label="Audio player">
+  <div class="in">
+    <div id="p-title"></div>
+    <div id="p-sub" class="muted"></div>
+    <div class="pctl">
+      <button id="p-back" aria-label="Back 15 seconds">−15</button>
+      <button id="p-toggle" aria-label="Play or pause"></button>
+      <button id="p-fwd" aria-label="Forward 30 seconds">+30</button>
+      <span class="time muted" id="p-time">0:00</span>
+      <button id="p-rate" aria-label="Playback speed">1×</button>
+    </div>
+    <input id="p-seek" type="range" min="0" max="1000" value="0" aria-label="Position">
+  </div>
+</div>
+<div class="toast sans" id="toast"></div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+/* ---------- Content ---------- */
+const TALKS = {
+ 62164:{title: "Intro to Mindfulness Meditation Week 1 - Meditation", teacher: "Mark Nunberg", tid: 543, date: "2020-07-07", mins: 19, audio: "https://dharmaseed.org/talks/62164/20200707-Mark_Nunberg-CGMC-intro_to_mindfulness_meditation_week_1_meditation-62164.mp3"},
+ 62165:{title: "Intro to Mindfulness Meditation Week 1 - Talk", teacher: "Mark Nunberg", tid: 543, date: "2020-07-07", mins: 59, audio: "https://dharmaseed.org/talks/62165/20200707-Mark_Nunberg-CGMC-intro_to_mindfulness_meditation_week_1_talk-62165.mp3"},
+ 62577:{title: "Introduction to Mindfulness Meditation, Week 2 - Meditation", teacher: "Mark Nunberg", tid: 543, date: "2020-07-14", mins: 56, audio: "https://dharmaseed.org/talks/62577/20200714-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_2_meditation-62577.mp3"},
+ 62578:{title: "Introduction to Mindfulness Meditation, Week 2 - Talk", teacher: "Mark Nunberg", tid: 543, date: "2020-07-14", mins: 30, audio: "https://dharmaseed.org/talks/62578/20200714-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_2_talk-62578.mp3"},
+ 62615:{title: "Introduction to Mindfulness Meditation - Week 3 - Talk", teacher: "Mark Nunberg", tid: 543, date: "2020-07-21", mins: 25, audio: "https://dharmaseed.org/talks/62615/20200721-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_3_talk-62615.mp3"},
+ 62616:{title: "Introduction to Mindfulness Meditation - Week 3 - Meditation", teacher: "Mark Nunberg", tid: 543, date: "2020-07-21", mins: 59, audio: "https://dharmaseed.org/talks/62616/20200721-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_3_meditation-62616.mp3"},
+ 62617:{title: "Introduction to Mindfulness Meditation - Week 4 - Talk", teacher: "Mark Nunberg", tid: 543, date: "2020-07-28", mins: 28, audio: "https://dharmaseed.org/talks/62617/20200728-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_4_talk-62617.mp3"},
+ 62618:{title: "Introduction to Mindfulness Meditation - Week 4 - Meditation", teacher: "Mark Nunberg", tid: 543, date: "2020-07-28", mins: 56, audio: "https://dharmaseed.org/talks/62618/20200728-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_4_meditation-62618.mp3"},
+ 62619:{title: "Introduction to Mindfulness Meditation - Week 5 - Talk", teacher: "Mark Nunberg", tid: 543, date: "2020-08-04", mins: 26, audio: "https://dharmaseed.org/talks/62619/20200804-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_5_talk-62619.mp3"},
+ 62620:{title: "Introduction to Mindfulness Meditation - Week 5 - Meditation", teacher: "Mark Nunberg", tid: 543, date: "2020-08-04", mins: 58, audio: "https://dharmaseed.org/talks/62620/20200804-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_5_meditation-62620.mp3"},
+ 62626:{title: "Introduction to Mindfulness Meditation - Week 6 - Talk", teacher: "Mark Nunberg", tid: 543, date: "2020-08-11", mins: 23, audio: "https://dharmaseed.org/talks/62626/20200811-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_6_talk-62626.mp3"},
+ 62627:{title: "Introduction to Mindfulness Meditation - Week 6 - Meditation", teacher: "Mark Nunberg", tid: 543, date: "2020-08-11", mins: 58, audio: "https://dharmaseed.org/talks/62627/20200811-Mark_Nunberg-CGMC-introduction_to_mindfulness_meditation_week_6_meditation-62627.mp3"}
+};
+const TEACHERS = {543:{name:"Mark Nunberg",site:"http://commongroundmeditation.org/",
+  dana:"https://www.paypal.com/cgi-bin/webscr?cmd=_donations&lc=US&business=bookkeeper@commongroundmeditation.org"}};
+
+const COURSES = [
+ {id:"mindfulness", title:"Introduction to Mindfulness", status:"live",
+  teacher:543, blurb:"Six weeks with Mark Nunberg of Common Ground Meditation Center. Each week: a talk, then a guided sit.",
+  intro:["This course follows a six-week introductory class Mark Nunberg taught in 2020, recorded and offered freely on Dharma Seed.",
+         "Take one week at a time. Listen to the talk, sit with the guided meditation, then practise on your own most days before moving on. There is no rush: staying on a week longer is part of the practice, not a failure."],
+  weeks:[
+   {title:"Week 1", items:[62165,62164], note:"Aim for a short sit most days this week: 10–15 minutes is plenty. Same time, same place helps more than length."},
+   {title:"Week 2", items:[62578,62577], note:"Keep the daily sit going. When you notice you've drifted, that moment of noticing is the practice. Come back gently."},
+   {title:"Week 3", items:[62615,62616], note:"Try extending one or two sits a little. Notice how the body feels before and after."},
+   {title:"Week 4", items:[62617,62618], note:"Bring a few moments of mindfulness into ordinary activity: the first sip of tea, walking to the door."},
+   {title:"Week 5", items:[62619,62620], note:"Notice what tends to pull you away — planning, replaying, judging — without needing to fix it."},
+   {title:"Week 6", items:[62626,62627], note:"Look back over the six weeks. What would help you keep a daily practice going from here?"}
+  ]},
+ {id:"anapanasati", title:"Ānāpānasati: Mindfulness of Breathing", status:"soon",
+  blurb:"The Buddha's sixteen steps of breath meditation, from body to release."},
+ {id:"metta", title:"Mettā: Loving-kindness", status:"soon",
+  blurb:"Cultivating goodwill toward ourselves and all beings."}
+];
+const NOTES_ARE_DRAFT = true; // curator notes not yet checked against the talks
+
+/* ---------- Storage (device only) ---------- */
+const KEY="pp.v1";
+let S={done:{},pos:{},rate:1,last:null};
+try{ S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${x}`:`${m}:${x}`};
+const audioUrl=id=>TALKS[id].audio;
+const kind=id=>/-\s*meditation\s*$/i.test(TALKS[id].title)?"Guided meditation":"Talk";
+const ICON={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  tick:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2200)}
+function courseProgress(c){const ids=c.weeks.flatMap(w=>w.items);const d=ids.filter(i=>S.done[i]).length;return{d,n:ids.length}}
+
+/* ---------- Views ---------- */
+function home(){
+  const cards=COURSES.map(c=>{
+    if(c.status!=="live") return `<div class="card course disabled"><h2>${esc(c.title)}<span class="tag sans">Coming soon</span></h2><p class="muted">${esc(c.blurb)}</p></div>`;
+    const p=courseProgress(c);
+    return `<button class="card course" data-go="${c.id}"><h2>${esc(c.title)}</h2>
+      <p class="muted">${esc(c.blurb)}</p>
+      <div class="bar"><i style="width:${p.n?100*p.d/p.n:0}%"></i></div>
+      <div class="small muted sans" style="margin-top:6px">${p.d} of ${p.n} sessions</div></button>`;
+  }).join("");
+  $("#app").innerHTML=`<header class="top"><h1>Practice Paths</h1></header>
+   <p class="muted" style="margin-top:-8px">Structured courses built on freely offered talks from the Dharma Seed archive.</p>
+   ${cards}
+   ${footer()}`;
+}
+function course(id){
+  const c=COURSES.find(x=>x.id===id); if(!c||c.status!=="live") return home();
+  const t=TEACHERS[c.teacher];
+  const firstOpen=c.weeks.findIndex(w=>!w.items.every(i=>S.done[i]));
+  const weeks=c.weeks.map((w,wi)=>{
+    const done=w.items.every(i=>S.done[i]);
+    const items=w.items.map(i=>{const T=TALKS[i];const pos=S.pos[i];
+      return `<div class="item">
+        <button class="play" data-play="${i}" aria-label="Play ${esc(kind(i))}">${ICON.play}</button>
+        <div class="meta"><b>${kind(i)}</b><span class="small muted sans">${T.mins} min${pos&&!S.done[i]?` · resume at ${fmt(pos)}`:""} · <a href="https://dharmaseed.org/talks/${i}/" target="_blank" rel="noopener">on Dharma Seed</a></span></div>
+        <button class="check ${S.done[i]?"on":""}" data-done="${i}" aria-label="Mark as done">${S.done[i]?ICON.tick:""}</button></div>`}).join("");
+    return `<details class="card week" ${wi===(firstOpen<0?0:firstOpen)?"open":""}>
+      <summary><span class="wk-num sans ${done?"done":""}">${done?ICON.tick:wi+1}</span>
+      <span class="wk-title"><b>${esc(w.title)}</b><span class="small muted sans">${w.items.reduce((a,i)=>a+TALKS[i].mins,0)} min of audio</span></span></summary>
+      <div class="body">${items}
+        <div class="note"><div class="lbl sans">Between sessions${NOTES_ARE_DRAFT?' · <span class="draft">draft</span>':""}</div>${esc(w.note)}</div>
+      </div></details>`;
+  }).join("");
+  const p=courseProgress(c);
+  $("#app").innerHTML=`<header class="top"><button class="back sans" data-go="">‹ Courses</button></header>
+    <h1 style="margin:0 0 4px;font-size:1.5rem">${esc(c.title)}</h1>
+    <div class="muted small sans">with <a href="${t.site}" target="_blank" rel="noopener">${esc(t.name)}</a> · ${p.d} of ${p.n} sessions done</div>
+    <div class="bar"><i style="width:${100*p.d/p.n}%"></i></div>
+    <div class="intro" style="margin:18px 0">${c.intro.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+    ${weeks}
+    <div class="card"><div class="small">These teachings are offered freely. If they help you, consider supporting
+      <a href="${t.dana}" target="_blank" rel="noopener">${esc(t.name)}</a> and
+      <a href="https://dharmaseed.org/about/donation" target="_blank" rel="noopener">Dharma Seed</a>.</div></div>
+    ${footer()}`;
+}
+function footer(){
+  return `<footer class="sans">
+   <p>Talks are streamed from <a href="https://dharmaseed.org" target="_blank" rel="noopener">Dharma Seed</a> and remain the work of their teachers, shared under
+   <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a>. This is an independent, non-commercial project, not made by Dharma Seed.</p>
+   <p>No account, no tracking. Your progress is stored only on this device.</p>
+   <div class="row"><button class="btn small" data-act="export">Back up progress</button>
+   <label class="btn small">Restore<input type="file" accept="application/json" data-act="import" hidden></label>
+   <button class="btn small" data-act="reset">Reset</button></div></footer>`;
+}
+function route(){const h=location.hash.slice(1); h?course(h):home();}
+window.addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+
+/* ---------- Player ---------- */
+const A=$("#audio"); let cur=null, seeking=false;
+function setToggle(){ $("#p-toggle").innerHTML=A.paused?ICON.play:ICON.pause;
+  document.querySelectorAll("[data-play]").forEach(b=>b.innerHTML=(+b.dataset.play===cur&&!A.paused)?ICON.pause:ICON.play); }
+function load(id,autoplay){
+  cur=id; const T=TALKS[id];
+  A.src=audioUrl(id); A.playbackRate=S.rate||1;
+  $("#p-title").textContent=T.title; $("#p-sub").textContent=T.teacher+" · "+T.date;
+  $("#p-rate").textContent=(S.rate||1)+"×";
+  $("#player").classList.add("show");
+  document.documentElement.style.setProperty("--player-h",$("#player").offsetHeight+"px");
+  const start=S.done[id]?0:(S.pos[id]||0);
+  A.addEventListener("loadedmetadata",function f(){ if(start&&start<A.duration-5) A.currentTime=start; A.removeEventListener("loadedmetadata",f)});
+  S.last=id; save();
+  if("mediaSession" in navigator){ navigator.mediaSession.metadata=new MediaMetadata({title:T.title,artist:T.teacher,album:"Practice Paths",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]});
+    navigator.mediaSession.setActionHandler("seekbackward",()=>A.currentTime-=15);
+    navigator.mediaSession.setActionHandler("seekforward",()=>A.currentTime+=30); }
+  if(autoplay) A.play().catch(()=>toast("Couldn't start audio — check your connection."));
+}
+A.addEventListener("play",setToggle); A.addEventListener("pause",()=>{setToggle(); if(cur){S.pos[cur]=A.currentTime;save();}});
+A.addEventListener("error",()=>{ if(A.src) toast("Audio failed to load. Try again, or open it on Dharma Seed."); });
+let lastSave=0;
+A.addEventListener("timeupdate",()=>{
+  if(!cur||!A.duration) return;
+  if(!seeking) $("#p-seek").value=1000*A.currentTime/A.duration;
+  $("#p-time").textContent=fmt(A.currentTime)+" / "+fmt(A.duration);
+  if(Date.now()-lastSave>5000){S.pos[cur]=A.currentTime;save();lastSave=Date.now();}
+  if(!S.done[cur]&&A.currentTime/A.duration>0.9){S.done[cur]=true;save();toast("Session marked done");refresh();}
+});
+A.addEventListener("ended",()=>{S.pos[cur]=0;save();refresh()});
+$("#p-toggle").onclick=()=>A.paused?A.play():A.pause();
+$("#p-back").onclick=()=>A.currentTime=Math.max(0,A.currentTime-15);
+$("#p-fwd").onclick=()=>A.currentTime+=30;
+$("#p-seek").oninput=()=>{seeking=true}; $("#p-seek").onchange=e=>{seeking=false; if(A.duration) A.currentTime=A.duration*e.target.value/1000};
+$("#p-rate").onclick=()=>{const r=[0.8,1,1.25,1.5];S.rate=r[(r.indexOf(S.rate||1)+1)%r.length];A.playbackRate=S.rate;$("#p-rate").textContent=S.rate+"×";save()};
+function refresh(){const y=scrollY;const open=[...document.querySelectorAll("details.week")].map(d=>d.open);route();
+  document.querySelectorAll("details.week").forEach((d,i)=>{if(open.length)d.open=open[i]});scrollTo(0,y);setToggle();}
+
+/* ---------- Events ---------- */
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){location.hash=g.dataset.go;return;}
+  const p=e.target.closest("[data-play]"); if(p){const id=+p.dataset.play; if(id===cur){A.paused?A.play():A.pause();} else load(id,true); return;}
+  const d=e.target.closest("[data-done]"); if(d){const id=+d.dataset.done; S.done[id]=!S.done[id]; if(!S.done[id]) delete S.done[id]; save(); refresh(); return;}
+  const a=e.target.closest("[data-act]"); if(!a) return;
+  if(a.dataset.act==="export"){const b=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});const u=URL.createObjectURL(b);
+    const l=document.createElement("a");l.href=u;l.download="practice-paths-progress.json";l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+  if(a.dataset.act==="reset"&&confirm("Clear all progress on this device?")){S={done:{},pos:{},rate:1,last:null};save();refresh();}
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset.act!=="import"||!e.target.files[0]) return;
+  e.target.files[0].text().then(t=>{const d=JSON.parse(t); if(!d.done) throw 0; S=Object.assign({done:{},pos:{},rate:1},d); save(); refresh(); toast("Progress restored");}).catch(()=>toast("That file isn't a progress backup."));
+});
+
+route();
+if(S.last&&TALKS[S.last]) load(S.last,false);
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
